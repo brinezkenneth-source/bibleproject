@@ -1,6 +1,11 @@
 // Selah Charades — Game Engine & UI Controller
 (() => {
-  const TEAM_COLORS = ['#1E3A5F', '#C84E36', '#2B6F4E', '#D99B26'];
+  const TEAM_COLORS = [
+    '#1E3A5F', '#C84E36', '#2B6F4E', '#D99B26',
+    '#6D3D63', '#216869', '#A85B32', '#3F6299',
+    '#8E3B46', '#567A3E', '#B36B19', '#4B5E6B'
+  ];
+  const MAX_TEAMS = 16;
   const TIMER_CIRCUMFERENCE = 2 * Math.PI * 20;
 
   const state = {
@@ -372,7 +377,7 @@
       });
     });
 
-    $('#add-team-btn').disabled = state.teams.length >= 4;
+    $('#add-team-btn').disabled = state.teams.length >= MAX_TEAMS;
   }
 
   async function requestMotionPermission() {
@@ -1093,12 +1098,15 @@
     });
 
     $('#add-team-btn').addEventListener('click', () => {
-      if (state.teams.length >= 4) return;
+      if (state.teams.length >= MAX_TEAMS) return;
       GameAudio.tap();
+      const usedColors = new Set(state.teams.map((tm) => tm.color));
+      const nextColor = TEAM_COLORS.find((c) => !usedColors.has(c))
+        || TEAM_COLORS[state.teams.length % TEAM_COLORS.length];
       state.teams.push({
-        id: Date.now(),
+        id: Date.now() + Math.random(),
         name: '',
-        color: TEAM_COLORS[state.teams.length % TEAM_COLORS.length],
+        color: nextColor,
         score: 0
       });
       renderTeamsEditor();

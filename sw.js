@@ -1,6 +1,6 @@
 // Offline-capable service worker for Selah Charades
 // Network-first for HTML/CSS/JS so updates appear immediately; cache-first for deck artwork.
-const CACHE_NAME = 'selah-charades-v3';
+const CACHE_NAME = 'selah-charades-v4';
 const ASSETS = [
   './',
   './index.html',
