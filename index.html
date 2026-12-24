@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Selah Charades — A joyful bilingual (English & Spanish) family Bible charades party game with Christmas Nativity deck, forehead tilt mode, team scoreboard, and sound effects." />
+  <meta name="theme-color" content="#1E3A5F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Selah Charades — Family Bible Party Game</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E3A5F'/%3E%3Cpath d='M32 10l4.6 13.6L50 28l-13.4 4.4L32 46l-4.6-13.6L14 28l13.4-4.4z' fill='%23E2A738'/%3E%3Ccircle cx='32' cy='28' r='4' fill='%23FFFDF9'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="confetti-layer" aria-hidden="true">
+    <canvas id="confetti-canvas"></canvas>
+  </div>
+
+  <!-- Top Navigation Header (hidden during active play / countdown) -->
+  <header class="app-header" id="app-header">
+    <button type="button" class="brand-btn" id="brand-home-btn" aria-label="Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+          <path d="M14 2l2.7 7.8L24.5 12.5l-7.8 2.7L14 23l-2.7-7.8L3.5 12.5l7.8-2.7L14 2z" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong data-i18n="appName">Selah Charades</strong>
+        <small data-i18n="appTag">Bible Party Game</small>
+      </span>
+    </button>
+
+    <div class="header-actions">
+      <button type="button" class="lang-toggle" id="lang-toggle-btn" aria-label="Switch language">
+        <span class="lang-opt" data-lang="en">EN</span>
+        <span class="lang-opt" data-lang="es">ES</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="sound-toggle-btn" aria-label="Toggle sound" title="Toggle sound">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-btn" id="how-to-play-btn" aria-label="How to play" title="How to play">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section class="view is-active" id="view-home" aria-labelledby="hero-heading">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <h1 id="hero-heading" data-i18n="heroTitle">Act it out. Guess fast. Celebrate together.</h1>
+          <p class="hero-sub" data-i18n="heroSub">A joyful family Bible charades game built for living room laughs, holiday nights, and kids of all ages.</p>
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-primary btn-lg" id="play-mix-btn">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+              <span data-i18n="playMixBtn">Shuffle All Decks</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="open-custom-btn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span data-i18n="customDeckBtn">Manage Custom Cards</span>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="hero-spotlight" id="hero-nativity-btn" aria-label="Play Nativity & Christmas deck">
+          <img src="assets/deck-nativity.jpg" alt="Star of Bethlehem shining over a warm desert stable" />
+          <span class="spotlight-caption">
+            <strong data-i18n="heroTonightBadge">Christmas Eve Ready</strong>
+            <span id="hero-spotlight-deck">Nativity &amp; Christmas →</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="section-bar">
+        <h2 data-i18n="chooseDeckHeading">Choose a Deck</h2>
+        <div class="segmented segmented-sm" id="home-diff-filter" role="group" aria-label="Filter deck difficulty">
+          <button type="button" class="seg-btn is-active" data-diff="all" data-i18n="difficultyAll">All Levels</button>
+          <button type="button" class="seg-btn" data-diff="easy" data-i18n="difficultyEasy">Kids</button>
+          <button type="button" class="seg-btn" data-diff="medium" data-i18n="difficultyMedium">Family</button>
+          <button type="button" class="seg-btn" data-diff="hard" data-i18n="difficultyHard">Scholar</button>
+        </div>
+      </div>
+
+      <div class="deck-grid" id="deck-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SETUP ==================== -->
+    <section class="view" id="view-setup" aria-labelledby="setup-heading">
+      <div class="setup-shell">
+        <div class="setup-topbar">
+          <button type="button" class="btn-back" id="setup-back-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span data-i18n="backBtn">Back</span>
+          </button>
+          <h2 id="setup-heading" data-i18n="roundSetupTitle">Round Setup</h2>
+        </div>
+
+        <div class="setup-deck-banner" id="setup-deck-banner">
+          <div class="setup-deck-thumb" id="setup-deck-thumb"></div>
+          <div class="setup-deck-info">
+            <h3 id="setup-deck-title">Deck Title</h3>
+            <p id="setup-deck-desc">Deck description</p>
+            <span class="deck-count-meta" id="setup-deck-count">32 cards</span>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-panel">
+            <label class="field-label" data-i18n="modeLabel">Play Mode</label>
+            <div class="mode-cards" id="mode-selector">
+              <button type="button" class="choice-card is-active" data-mode="team">
+                <span class="choice-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </span>
+                <span class="choice-copy">
+                  <strong data-i18n="modeTeam">Living Room Teams</strong>
+                  <small data-i18n="modeTeamDesc">Actor peeks &amp; acts it out. Big Got It / Pass buttons for the scorekeeper.</small>
+                </span>
+              </button>
+
+              <button type="button" class="choice-card" data-mode="forehead">
+                <span class="choice-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                    <path d="M9 9l3-3 3 3"></path>
+                  </svg>
+                </span>
+                <span class="choice-copy">
+                  <strong data-i18n="modeForehead">Forehead Tilt</strong>
+                  <small data-i18n="modeForeheadDesc">Hold phone on your forehead! Tilt down = Got It, tilt up = Pass (or tap sides).</small>
+                </span>
+              </button>
+
+              <button type="button" class="choice-card" data-mode="solo">
+                <span class="choice-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </span>
+                <span class="choice-copy">
+                  <strong data-i18n="modeSolo">Free Play</strong>
+                  <small data-i18n="modeSoloDesc">No teams, just quick rounds for anyone to jump in and play.</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="motion-permission-row" id="motion-permission-row" hidden>
+              <button type="button" class="btn btn-secondary btn-sm" id="enable-motion-btn" data-i18n="enableMotionBtn">Enable Tilt Sensors</button>
+              <span class="motion-status" id="motion-status" data-i18n="motionFallback">Tap left / right works anytime</span>
+            </div>
+          </div>
+
+          <div class="setup-panel">
+            <div class="field-group">
+              <label class="field-label" data-i18n="timerLabel">Round Timer</label>
+              <div class="segmented" id="timer-selector" role="group">
+                <button type="button" class="seg-btn" data-time="30">30s</button>
+                <button type="button" class="seg-btn is-active" data-time="60">60s</button>
+                <button type="button" class="seg-btn" data-time="90">90s</button>
+                <button type="button" class="seg-btn" data-time="120">120s</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" data-i18n="difficultyLabel">Difficulty</label>
+              <div class="segmented" id="setup-diff-selector" role="group">
+                <button type="button" class="seg-btn is-active" data-diff="all" data-i18n="difficultyAll">All Levels</button>
+                <button type="button" class="seg-btn" data-diff="easy" data-i18n="difficultyEasy">Kids</button>
+                <button type="button" class="seg-btn" data-diff="medium" data-i18n="difficultyMedium">Family</button>
+                <button type="button" class="seg-btn" data-diff="hard" data-i18n="difficultyHard">Scholar</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" data-i18n="twistLabel">Action Twist</label>
+              <div class="segmented segmented-2" id="twist-selector" role="group">
+                <button type="button" class="seg-btn is-active" data-twist="classic">
+                  <strong data-i18n="twistClassic">Classic Act</strong>
+                </button>
+                <button type="button" class="seg-btn" data-twist="mix">
+                  <strong data-i18n="twistMix">Party Mix</strong>
+                </button>
+              </div>
+              <p class="field-hint" id="twist-desc" data-i18n="twistClassicDesc">Act it out silently — no talking!</p>
+            </div>
+
+            <div class="field-group" id="rounds-per-team-group">
+              <label class="field-label" data-i18n="roundsPerTeamLabel">Rounds / Team</label>
+              <div class="segmented" id="rounds-selector" role="group">
+                <button type="button" class="seg-btn" data-rounds="1">1</button>
+                <button type="button" class="seg-btn is-active" data-rounds="2">2</button>
+                <button type="button" class="seg-btn" data-rounds="3">3</button>
+                <button type="button" class="seg-btn" data-rounds="4">4</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-panel" id="teams-panel">
+          <div class="teams-header">
+            <label class="field-label" data-i18n="teamsLabel">Teams</label>
+            <button type="button" class="btn btn-ghost btn-sm" id="add-team-btn" data-i18n="addTeam">+ Add Team</button>
+          </div>
+          <div class="teams-list" id="teams-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="setup-cta-bar">
+          <p class="inline-alert" id="setup-alert" hidden></p>
+          <button type="button" class="btn btn-primary btn-xl" id="start-game-btn">
+            <span data-i18n="startGameBtn">Start Round</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: GET READY ==================== -->
+    <section class="view view-fullscreen" id="view-ready">
+      <div class="ready-shell">
+        <span class="ready-round-label" id="ready-round-label">Round 1 of 4</span>
+        <p class="ready-eyebrow" data-i18n="passPhoneTo">Pass the phone to</p>
+        <div class="ready-team-badge" id="ready-team-badge">
+          <span class="team-dot" id="ready-team-dot"></span>
+          <span id="ready-team-name">Team 1</span>
+        </div>
+        <p class="ready-deck-pill" id="ready-deck-pill">Nativity &amp; Christmas</p>
+        <p class="ready-instructions" id="ready-instructions" data-i18n="readyPromptTeam">Hide the screen from guessers. Tap when ready to act!</p>
+        <button type="button" class="btn btn-primary btn-xl ready-go-btn" id="ready-go-btn" data-i18n="readyTap">I'm Ready — Go!</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ready-cancel-btn" data-i18n="quitRoundBtn">Exit to Menu</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: COUNTDOWN ==================== -->
+    <section class="view view-fullscreen" id="view-countdown">
+      <div class="countdown-shell">
+        <div class="countdown-ring">
+          <span id="countdown-num">3</span>
+        </div>
+        <p id="countdown-label" data-i18n="getReady">Get Ready!</p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ACTIVE PLAY ==================== -->
+    <section class="view view-fullscreen view-play" id="view-play">
+      <div class="play-topbar">
+        <button type="button" class="play-icon-btn" id="play-pause-btn" aria-label="Pause" title="Pause">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </button>
+
+        <div class="play-meta">
+          <span class="play-team-chip" id="play-team-chip">
+            <span class="team-dot" id="play-team-dot"></span>
+            <span id="play-team-name">Team 1</span>
+          </span>
+          <span class="play-score-chip" id="play-score-chip">0 ✓</span>
+        </div>
+
+        <div class="timer-badge" id="timer-badge" aria-live="polite">
+          <svg class="timer-svg" viewBox="0 0 48 48" width="48" height="48">
+            <circle class="timer-track" cx="24" cy="24" r="20"></circle>
+            <circle class="timer-progress" id="timer-progress" cx="24" cy="24" r="20"></circle>
+          </svg>
+          <span class="timer-text" id="timer-text">60</span>
+        </div>
+
+        <button type="button" class="play-icon-btn" id="play-end-btn" aria-label="End round early" title="End round early">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="play-stage" id="play-stage">
+        <!-- Invisible forehead tap zones -->
+        <button type="button" class="tap-zone tap-zone-left" id="forehead-pass-zone" aria-label="Pass" hidden></button>
+        <button type="button" class="tap-zone tap-zone-right" id="forehead-correct-zone" aria-label="Got it" hidden></button>
+
+        <div class="card-stack">
+          <div class="card-back card-back-2" aria-hidden="true"></div>
+          <div class="card-back card-back-1" aria-hidden="true"></div>
+          <article class="charade-card" id="charade-card">
+            <div class="card-stamp stamp-correct" id="stamp-correct" data-i18n="gotItStamp">GOT IT!</div>
+            <div class="card-stamp stamp-pass" id="stamp-pass" data-i18n="passStamp">PASS</div>
+
+            <div class="card-top-row">
+              <span class="twist-badge" id="card-twist-badge" hidden>Act It Out</span>
+              <span class="card-diff-label" id="card-diff-label">Kids</span>
+            </div>
+
+            <div class="card-body" id="card-body">
+              <div class="card-word" id="card-word">Star of Bethlehem</div>
+              <div class="card-ref" id="card-ref">Matthew 2:2</div>
+              <div class="card-hint-box" id="card-hint-box" hidden></div>
+            </div>
+
+            <div class="card-covered" id="card-covered" hidden>
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+              <span data-i18n="showCardBtn">Show Card</span>
+            </div>
+
+            <div class="card-utility-row" id="card-utility-row">
+              <button type="button" class="utility-chip" id="hint-toggle-btn">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18h6"></path>
+                  <path d="M10 22h4"></path>
+                  <path d="M12 2a7 7 0 0 0-4 12.74c.58.43 1 1.07 1 1.76V17h6v-.5c0-.69.42-1.33 1-1.76A7 7 0 0 0 12 2z"></path>
+                </svg>
+                <span data-i18n="hintBtn">Hint</span>
+              </button>
+              <button type="button" class="utility-chip" id="hide-card-btn">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+                <span id="hide-card-label" data-i18n="hideCardBtn">Hide</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <p class="tilt-live-hint" id="tilt-live-hint" hidden>Tilt down = Got It · Tilt up = Pass</p>
+      </div>
+
+      <div class="play-controls">
+        <button type="button" class="action-btn action-pass" id="btn-pass">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span data-i18n="passBtn">Pass</span>
+        </button>
+
+        <button type="button" class="undo-btn" id="btn-undo" disabled aria-label="Undo last card" title="Undo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="action-btn action-correct" id="btn-correct">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span data-i18n="gotItBtn">Got It!</span>
+        </button>
+      </div>
+      <p class="keyboard-tip" data-i18n="keyboardTip">Keys: → / Space = Got It · ← = Pass · H = Hint</p>
+    </section>
+
+    <!-- ==================== VIEW: ROUND RECAP ==================== -->
+    <section class="view" id="view-recap" aria-labelledby="recap-heading">
+      <div class="recap-shell">
+        <div class="recap-hero">
+          <span class="ready-team-badge ready-team-badge-sm" id="recap-team-badge">
+            <span class="team-dot" id="recap-team-dot"></span>
+            <span id="recap-team-name">Team 1</span>
+          </span>
+          <h2 id="recap-heading" data-i18n="roundScoreTitle">Round Over!</h2>
+          <div class="recap-stats">
+            <div class="stat-pill stat-correct">
+              <strong id="recap-correct-num">0</strong>
+              <span id="recap-correct-label">Got It</span>
+            </div>
+            <div class="stat-pill stat-pass">
+              <strong id="recap-pass-num">0</strong>
+              <span id="recap-pass-label">Passed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-scoreboard" id="mini-scoreboard"></div>
+
+        <div class="recap-list-panel">
+          <div class="recap-list-header">
+            <h3 data-i18n="cardRecapTitle">Card Recap</h3>
+            <p data-i18n="cardRecapSub">Tap any card to flip its score if you mis-tapped!</p>
+          </div>
+          <ul class="recap-cards" id="recap-cards"></ul>
+        </div>
+
+        <div class="recap-actions">
+          <button type="button" class="btn btn-secondary" id="recap-menu-btn" data-i18n="newDeckBtn">Pick Another Deck</button>
+          <button type="button" class="btn btn-primary btn-lg" id="recap-next-btn" data-i18n="nextTurnBtn">Next Turn</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: WINNER ==================== -->
+    <section class="view" id="view-winner" aria-labelledby="winner-heading">
+      <div class="winner-shell">
+        <div class="trophy-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="60" height="60" fill="none">
+            <path d="M18 12h28v16c0 8.5-6.2 15-14 15s-14-6.5-14-15V12z" fill="#E2A738" stroke="#9A6B12" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M18 17H10c0 8 3 13 8 13M46 17h8c0 8-3 13-8 13" stroke="#9A6B12" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="28" y="43" width="8" height="7" fill="#C98D20"/>
+            <rect x="20" y="50" width="24" height="6" rx="3" fill="#9A6B12"/>
+            <path d="M32 19l2.1 5.1 5.4.5-4.1 3.6 1.2 5.3-4.6-2.8-4.6 2.8 1.2-5.3-4.1-3.6 5.4-.5L32 19z" fill="#FFFDF9"/>
+          </svg>
+        </div>
+
+        <p class="winner-eyebrow" id="winner-eyebrow" data-i18n="winnerTitle">Game Night Champions!</p>
+        <h2 class="winner-name" id="winner-name">Team 1</h2>
+        <div class="winner-highlights">
+          <div class="highlight-stat">
+            <strong id="winner-total-cards">0</strong>
+            <span data-i18n="totalCardsLabel">Cards Used</span>
+          </div>
+          <div class="highlight-stat">
+            <strong id="winner-best-streak">0</strong>
+            <span data-i18n="bestStreakLabel">Best Streak</span>
+          </div>
+        </div>
+
+        <div class="standings-panel">
+          <h3 data-i18n="standingsTitle">Final Scoreboard</h3>
+          <div class="standings-list" id="standings-list"></div>
+        </div>
+
+        <div class="winner-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="winner-replay-btn" data-i18n="playAgainBtn">Play Again</button>
+          <button type="button" class="btn btn-secondary" id="winner-home-btn" data-i18n="newDeckBtn">Pick Another Deck</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: PAUSE ==================== -->
+  <div class="modal-backdrop" id="modal-pause" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <h2 id="pause-title" data-i18n="pausedTitle">Paused</h2>
+      <p class="modal-sub" data-i18n="pausedSub">Take a breath — timer is stopped.</p>
+      <div class="modal-stack-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="pause-resume-btn" data-i18n="resumeBtn">Resume</button>
+        <button type="button" class="btn btn-secondary" id="pause-quit-btn" data-i18n="quitRoundBtn">Exit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HOW TO PLAY ==================== -->
+  <div class="modal-backdrop" id="modal-how" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="how-title">
+      <div class="modal-head">
+        <h2 id="how-title" data-i18n="howToPlayTitle">How to Play</h2>
+        <button type="button" class="icon-btn modal-close" data-close="modal-how" aria-label="Close">×</button>
+      </div>
+      <div class="rules-list">
+        <div class="rule-item">
+          <span class="rule-num">1</span>
+          <div>
+            <strong data-i18n="howRule1Title">Pick a Deck &amp; Mode</strong>
+            <p data-i18n="howRule1Body">Choose a themed Bible deck (try Nativity &amp; Christmas tonight!) and play either Team Living Room Mode or classic Forehead Tilt Mode.</p>
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">2</span>
+          <div>
+            <strong data-i18n="howRule2Title">Act Without Speaking</strong>
+            <p data-i18n="howRule2Body">No talking, spelling, or rhyming! In Party Mix mode, each card also gives you a playful twist like Sound FX Only or Freeze Statue.</p>
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">3</span>
+          <div>
+            <strong data-i18n="howRule3Title">Tilt, Tap, or Swipe</strong>
+            <p data-i18n="howRule3Body">Forehead mode: tilt down for Got It, up for Pass. Team mode: tap the big buttons, swipe right/left, or use arrow keys on a laptop/TV.</p>
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">4</span>
+          <div>
+            <strong data-i18n="howRule4Title">Learn &amp; Laugh Together</strong>
+            <p data-i18n="howRule4Body">Every card includes a verse reference and optional kid-friendly hint so grandparents and little kids can all play together.</p>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-lg modal-full-btn" data-close="modal-how" data-i18n="closeBtn">Got It</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM DECK ==================== -->
+  <div class="modal-backdrop" id="modal-custom" hidden>
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="custom-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="custom-title" data-i18n="customModalTitle">Custom Family Deck</h2>
+          <p class="modal-sub" data-i18n="customModalSub">Add church inside jokes, favorite stories, or Sunday school prompts. Saved automatically on this device.</p>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close="modal-custom" aria-label="Close">×</button>
+      </div>
+
+      <form class="custom-form" id="custom-form">
+        <div class="form-row">
+          <label class="form-field">
+            <span data-i18n="customWordLabel">Word or Phrase</span>
+            <input type="text" id="custom-word-input" required maxlength="60" placeholder="e.g., Walking on Water" data-i18n-placeholder="customWordPlaceholder" />
+          </label>
+        </div>
+        <div class="form-row form-row-2">
+          <label class="form-field">
+            <span data-i18n="customHintLabel">Short Hint (optional)</span>
+            <input type="text" id="custom-hint-input" maxlength="90" placeholder="e.g., Stepping softly with arms out" data-i18n-placeholder="customHintPlaceholder" />
+          </label>
+          <label class="form-field">
+            <span data-i18n="customRefLabel">Bible Reference (optional)</span>
+            <input type="text" id="custom-ref-input" maxlength="40" placeholder="e.g., Matthew 14:25" data-i18n-placeholder="customRefPlaceholder" />
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary" data-i18n="customAddBtn">Add Card</button>
+      </form>
+
+      <div class="custom-list-bar">
+        <span id="custom-count-text">0 custom cards saved</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="custom-clear-btn" data-i18n="customClearBtn">Clear All</button>
+      </div>
+
+      <ul class="custom-cards-list" id="custom-cards-list"></ul>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-custom" data-i18n="closeBtn">Got It</button>
+        <button type="button" class="btn btn-primary" id="custom-play-btn" disabled data-i18n="customPlayBtn">Play Custom Deck</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/decks.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
